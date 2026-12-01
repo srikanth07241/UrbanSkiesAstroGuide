@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyderabad DSO Master Catalog — Night Planner</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <h1 class="app-title">Hyderabad Deep-Sky Master Catalog</h1>
+          <p class="app-subtitle" id="observerSubtitle">
+            17.39°N, 78.49°E (Bortle 7.5–7.7) &bull; Night Window: 19:30–04:30 IST &bull; Visibility Scale: 1 (Low) – 10 (High)
+          </p>
+        </div>
+        <div class="rig-pills">
+          <span class="pill">150/750 + SV605CC (0.86° FOV)</span>
+          <span class="pill">SV165 + SV605CC (4.04° FOV)</span>
+          <span class="pill amber">SV220 7nm H&alpha;/OIII &amp; UV/IR Cut</span>
+          <span class="pill emerald">Criteria: &ge;3h Above Min Alt</span>
+        </div>
+      </div>
+
+      <div class="observer-bar">
+        <div class="observer-inputs">
+          <label class="obs-field">
+            <span>Site Preset</span>
+            <select id="sitePresetSelect" class="obs-input">
+              <option value="hyderabad" selected>Hyderabad (17.39°N, 78.49°E, IST)</option>
+              <option value="custom">Custom Coordinates</option>
+            </select>
+          </label>
+          <label class="obs-field">
+            <span>Lat (°N)</span>
+            <input type="number" id="latInput" class="obs-input obs-num" step="0.01" min="-90" max="90" value="17.39" />
+          </label>
+          <label class="obs-field">
+            <span>Lon (°E)</span>
+            <input type="number" id="lonInput" class="obs-input obs-num" step="0.01" min="-180" max="180" value="78.49" />
+          </label>
+          <label class="obs-field">
+            <span>Night Start</span>
+            <input type="time" id="nightStartInput" class="obs-input obs-time" value="19:30" />
+          </label>
+          <label class="obs-field">
+            <span>Night End</span>
+            <input type="time" id="nightEndInput" class="obs-input obs-time" value="04:30" />
+          </label>
+          <button type="button" id="applyObserverBtn" class="btn primary">Update Session</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div class="search-wrapper">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search target, M/NGC/IC/Sh2 ID, constellation, filter, rig, RA/Dec..."
+          autocomplete="off"
+        />
+        <button type="button" id="clearSearchBtn" class="clear-search" title="Clear search">&times;</button>
+      </div>
+
+      <div class="year-control">
+        <label for="globalYearSelect" class="year-label">Year</label>
+        <select id="globalYearSelect" class="filter-select year-select" aria-label="Select planning year"></select>
+      </div>
+
+      <select id="typeFilterSelect" class="filter-select" aria-label="Filter by object type">
+        <option value="all">All Object Types</option>
+        <option value="galaxy">Galaxies</option>
+        <option value="emission">Emission Nebulae</option>
+        <option value="planetary">Planetary Nebulae</option>
+        <option value="reflection">Reflection &amp; Dark Nebulae</option>
+        <option value="snr">Supernova Remnants</option>
+        <option value="open_cluster">Open Clusters</option>
+        <option value="globular_cluster">Globular Clusters</option>
+        <option value="other">Star Clouds / Asterisms / Doubles</option>
+      </select>
+
+      <select id="filterSelect" class="filter-select" aria-label="Quick framing and imaging filter">
+        <option value="all">All Framing &amp; Filters</option>
+        <option value="prime">Prime Targets (&ge; 6.0 hrs/night)</option>
+        <option value="narrowband">7nm Dual-Band (H&alpha;/OIII)</option>
+        <option value="broadband">Broadband (UV/IR Cut)</option>
+        <option value="main_single">150/750 Single Frame</option>
+        <option value="mosaic">150/750 Mosaic (2&times;2 / 3&times;2)</option>
+        <option value="sv165">SV165 Widefield</option>
+      </select>
+
+      <div class="btn-group">
+        <button type="button" id="jumpCurrentBtn" class="btn primary">Jump to Current Month</button>
+        <button type="button" id="expandAllBtn" class="btn">Expand All</button>
+        <button type="button" id="collapseAllBtn" class="btn">Collapse All</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="statusSummary">Loading catalog data...</span>
+      <span>Visibility Rating: <strong>1</strong> = Low visibility &rarr; <strong>10</strong> = High visibility</span>
+    </div>
+
+    <nav class="view-tabs-bar" aria-label="Catalog view mode">
+      <button type="button" id="calendarViewTab" class="view-tab active" data-view="calendar" aria-selected="true">
+        Calendar View (Month-Wise)
+      </button>
+      <button type="button" id="dayViewTab" class="view-tab" data-view="day" aria-selected="false">
+        Day View (Date Planner)
+      </button>
+    </nav>
+
+    <div id="calendarViewPanel" class="view-panel active">
+      <main id="monthsContainer"></main>
+    </div>
+
+    <div id="dayViewPanel" class="view-panel" aria-hidden="true">
+      <section class="day-picker-card">
+        <div class="day-picker-header">
+          <div>
+            <h2 class="day-picker-title">Day-by-Day Session &amp; Target Planner</h2>
+            <p class="day-picker-subtitle">Pick any exact calendar date to inspect rise time, rise azimuth, set time, peak altitude, and ideal photography start/end for that night.</p>
+          </div>
+          <div class="day-quick-btns">
+            <button type="button" id="daySetTodayBtn" class="btn small">Today</button>
+            <button type="button" id="daySetTomorrowBtn" class="btn small">Tomorrow</button>
+          </div>
+        </div>
+        <div class="day-picker-controls">
+          <div class="day-field-group">
+            <label for="dayYearSelect" class="day-field-label">Year</label>
+            <select id="dayYearSelect" class="filter-select day-select"></select>
+          </div>
+          <div class="day-field-group">
+            <label for="dayMonthSelect" class="day-field-label">Month</label>
+            <select id="dayMonthSelect" class="filter-select day-select"></select>
+          </div>
+          <div class="day-field-group">
+            <label for="dayDateSelect" class="day-field-label">Day of Month</label>
+            <select id="dayDateSelect" class="filter-select day-select"></select>
+          </div>
+          <div class="day-field-group">
+            <label for="dayScopeSelect" class="day-field-label">Target Scope</label>
+            <select id="dayScopeSelect" class="filter-select day-select">
+              <option value="qualifying" selected>Qualifying (&ge; 3.0h in Night Window)</option>
+              <option value="all_visible">All Rising / Above Min Alt</option>
+              <option value="all_200">All 200 Catalog Objects</option>
+            </select>
+          </div>
+          <button type="button" id="getDayObjectsBtn" class="btn primary get-objects-btn">Get Objects</button>
+        </div>
+      </section>
+      <section id="dayResultsContainer"></section>
+    </div>
+
+    <footer class="footer-note">
+      <strong>Deploy-Ready Architecture:</strong> Static object metadata is stored in <code>data/master_catalog.json</code> (200 DSOs) and baseline monthly visibility windows in <code>data/monthly_visibility.json</code>. All dynamic year calculations, custom observer coordinates/night windows, 1-second live Alt/Az telemetry, sort controls, CSV export, and full-month daily schedules run client-side in <code>js/app.js</code>.
+    </footer>
+  </div>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
