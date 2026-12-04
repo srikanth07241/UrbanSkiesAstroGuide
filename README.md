@@ -1,18 +1,11 @@
-# Hyderabad Deep-Sky Master Catalog — Deploy-Ready Web App (v9)
+# DSO Catalog & Night Planner
 
-A zero-dependency static web application for planning Deep-Sky Object (DSO) sessions across all 12 months, any planning year, and any exact calendar date (**Day View**), with separated JSON datasets (`data/master_catalog.json` and `data/monthly_visibility.json`).
+Run: `python3 -m http.server` in this folder, then open http://localhost:8000 (the page loads its JSON with fetch, so it needs HTTP/HTTPS). Open `/tests.html` to run the self-test against the catalog.
 
-## What's New in v9 (Added on Top of v8-deploy)
-- **Calendar View & Day View Switcher:** Toggle seamlessly between **Calendar View (Month-Wise)** and **Day View (Date Planner)**.
-- **Exact Date Selector + "Get Objects" in Day View:** Choose any **Year**, **Month**, **Day of Month**, and **Target Scope** (`Qualifying (≥ 3.0h in Night Window)`, `All Rising / Above Min Alt`, or `All 200 Catalog Objects`), plus quick **Today** / **Tomorrow** buttons, and click **Get Objects** to populate that night's schedule.
-- **Per-Day Ephemeris on Every Day Row & Expanded Detail:** Shows **Rise Time (IST)**, **Rise Azimuth**, **Set Time (IST)**, **Peak Altitude**, **Ideal Photo Start & End** (above the target's minimum altitude floor within your night window), usable night hours, and live 1-second **Alt/Az** telemetry when expanded.
-- **Works Seamlessly with Existing Filters & Search:** Object Type filter, Framing/Filter dropdown, Search box, and custom Observer Coordinates / Night Window apply to both Calendar View and Day View.
+Mobile: detected automatically. Add `?mobile=1` to the URL to force the mobile layout (or `?mobile=0` for desktop). A link at the top switches too.
 
-## Running & Deploying
-1. Serve locally over HTTP (required for `fetch()` of local JSON files):
-   ```bash
-   python3 -m http.server 8080
-   ```
-2. Open `http://localhost:8080` in your browser, or push the `hyderabad_dso_catalog_app` folder to GitHub Pages / any static host.
-# UrbanSkiesAstroGuide
-# UrbanSkiesAstroGuide
+Files: `index.html`, `css/styles.css`, `js/ephemeris.js` (offline sky and Moon math), `js/app.js` (UI, gear, rig logic), `data/master_catalog.json`, `data/monthly_visibility.json` (baseline for the default location, window and 30° minimum; used for months other than the current one while your settings match it, otherwise everything is computed live), `tests.html`.
+
+Covered: Gear (5 scopes, 5 cameras, Guiding exclusion, FOV formula, Show FOV's), Curate for your need (Bortle, night window, minimum altitude, preferred hours, prime hours, lat/lon, Fetch location, reset, saved in the browser), collapsible settings, Day View, Calendar View (This Week / This Month / Next 6 Months / 1 Year or a year, mutually exclusive, accordions, Jump to Current Month, Expand All, Collapse All), search and object-type filter, best-target ranking, grouped expanded details, live 1 s azimuth/altitude on every row (blinking dot: green at or above your minimum altitude, orange above the horizon but below it, red below the horizon) and for any date and time you choose in an expanded row, full-month schedule table, Moon phase and separation, red night mode.
+
+Notes: leave Guiding unticked on a scope that also images (SV165). Usable hours count only astronomical darkness unless you untick that box. Moon position is approximate (about 1°).

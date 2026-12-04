@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Planner self-test</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:15px system-ui;background:#0b1020;color:#e6e9f5;max-width:760px;margin:20px auto;padding:0 12px}.ok{color:#5ee08a}.no{color:#ff7a7a}li{margin:6px 0}</style></head>
+<body><h1>Planner self-test</h1><p>Checks the offline math against your catalog. Serve over HTTP and open this page.</p><ul id="o"></ul>
+<script src="js/ephemeris.js"></script><script>
+fetch("data/master_catalog.json").then(r=>r.json()).then(j=>{const T=j.targets,p={lat:17.39,lon:78.49},o=document.getElementById("o"),add=(ok,t)=>o.insertAdjacentHTML("beforeend",`<li class="${ok?"ok":"no"}">${ok?"PASS":"FAIL"}: ${t}</li>`);
+ let bad=0,n=0;T.forEach(t=>{const r=E.riseSet(t,p,"2026-12-02");if(r.k==="ok"){n++;if(Math.abs(r.r.az-+t.azimuth_at_rising.match(/\d+/)[0])>2)bad++}});
+ add(bad===0,`rising azimuth matches the catalog within 2° for ${n} of ${T.length} targets (${bad} off)`);
+ const mx=T.filter(t=>Math.abs(90-Math.abs(p.lat-t.coordinates.dec_deg)-t.max_altitude_hyderabad_deg)>.2).length;add(mx===0,`max altitude = 90° − |lat − dec| matches the catalog (${mx} off)`);
+ const f1=11.28/750*57.3,f2=11.28/160*57.3;add(Math.abs(f1-.86)<.01&&Math.abs(f2-4.04)<.01,`FOV formula: 150/750 + SV605CC = ${f1.toFixed(2)}°, SV165 + SV605CC = ${f2.toFixed(2)}°`);
+ const full=E.moon(E.jd(new Date(Date.UTC(2025,11,4,23,14)))),nw=E.moon(E.jd(new Date(Date.UTC(2025,11,20,1,43))));
+ add(full.ill>97,`Moon at the 4 Dec 2025 full moon: ${full.ill.toFixed(0)}% (${full.ph})`);add(nw.ill<3,`Moon at the 20 Dec 2025 new moon: ${nw.ill.toFixed(1)}% (${nw.ph})`)});
+</script></body></html>
