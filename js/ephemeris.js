@@ -10,11 +10,13 @@ function sunAlt(lat,lon,j){const n=j-2451545,g=(357.528+.9856003*n)*R,l=(280.46+
 // A night belongs to the evening date ds ("YYYY-MM-DD"); samples every 5 min across the window.
 function night(p,ds){const[y,m,d]=ds.split("-").map(Number),[fh,fm]=p.from.split(":").map(Number),[th,tm]=p.to.split(":").map(Number);
  const len=mod(th*60+tm-fh*60-fm,1440)||1440,t0=new Date(y,m-1,d,fh,fm),s=[];
- for(let k=0;k<len/STEP;k++){const t=new Date(t0.getTime()+k*STEP*6e4),j=jd(t);s.push({t,j,dark:!p.clip||sunAlt(p.lat,p.lon,j)<-18})}
+ for(let k=0;k<len/STEP;k++){const t=new Date(t0.getTime()+k*STEP*6e4),j=jd(t);s.push({t,j,g:gmst(j)+p.lon,dark:!p.clip||sunAlt(p.lat,p.lon,j)<-18})}
  return{s,dark:s.filter(x=>x.dark).length*STEP/60}}
-function usable(t,N,p){let c=0,f=-1,l=-1,pk=-90,pt=null;const ra=t.coordinates.ra_deg,de=t.coordinates.dec_deg;
- N.s.forEach((x,i)=>{const a=altaz(ra,de,p.lat,p.lon,x.j).alt;if(a>pk){pk=a;pt=x.t}if(a>=p.minAlt&&x.dark){c++;if(f<0)f=i;l=i}});
- return{h:c*STEP/60,start:f<0?null:N.s[f].t,end:l<0?null:new Date(N.s[l].t.getTime()+STEP*6e4),peak:pk,peakT:pt}}
+function usable(t,N,p,full){const ra=t.coordinates.ra_deg,de=t.coordinates.dec_deg,mx=90-Math.abs(p.lat-de);
+ if(!full&&mx<p.minAlt)return{h:0,start:null,end:null,peak:mx,peakT:null}; // can never reach the minimum altitude here
+ const a=Math.sin(p.lat*R)*Math.sin(de*R),b=Math.cos(p.lat*R)*Math.cos(de*R),sm=Math.sin(p.minAlt*R);let c=0,f=-1,l=-1,pk=-2,pi=0;
+ for(let i=0;i<N.s.length;i++){const x=N.s[i],v=a+b*Math.cos((x.g-ra)*R);if(v>pk){pk=v;pi=i}if(v>=sm&&x.dark){c++;if(f<0)f=i;l=i}}
+ return{h:c*STEP/60,start:f<0?null:N.s[f].t,end:l<0?null:new Date(N.s[l].t.getTime()+STEP*6e4),peak:Math.asin(Math.min(1,pk))/R,peakT:N.s[pi].t}}
 // Horizon (0°) rise and set within 24 h from noon of the evening date.
 function riseSet(t,p,ds){const[y,m,d]=ds.split("-").map(Number),t0=new Date(y,m-1,d,12),ra=t.coordinates.ra_deg,de=t.coordinates.dec_deg;
  let prev=null,r=null,s=null;
